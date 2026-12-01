@@ -1,0 +1,24 @@
+# Credenciales y tokens (PELIGRO)
+.env
+bash_token.txt
+
+# Datos crudos e históricos (NO subir)
+data/raw/
+data/historicos/
+
+# Carpetas temporales y de respaldo
+PDFs/
+__pycache__/
+mejorarepo/
+Nueva carpeta/
+
+# Archivos basura
+*.zip
+
+# Scripts de Python (solo subir los necesarios)
+*.py
+!pipeline_unificado_tenido.py
+!limpiar_mes_anterior.py
+
+# Archivos de respaldo
+*_backup.py
