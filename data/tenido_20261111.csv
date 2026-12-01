@@ -1,0 +1,4 @@
+﻿"fecha","#","ID","Nº","Maquina","Hora Inicio","Turno","Persona","Estilo","Hilo","Lote","Lote 2","Nº Madeja","Metros a Teñir","Metros Producidos","fecha fin","fecha fin_hora"
+"20261111","1","544820","507221","TENIDO TREN 01","06:01","Primer Turno","ALEXANDER, NOGUERA","INDIGO SOFT","346","402006","0","12","16700","0","11/11/26","14:00"
+"20261111","2","544821","507221","TENIDO TREN 01","15:20","Segundo Turno","ABIEZER, GONZALEZ","INDIGO SOFT","346","402006","0","12","16700","0","11/11/26","22:00"
+"20261111","3","544822","507221","TENIDO TREN 01","22:00","Tercer Turno","GUILLERMO, RIVAS","INDIGO SOFT","346","402006","0","12","16700","12100","12/11/26","02:45"

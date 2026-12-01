@@ -1,0 +1,4 @@
+﻿"fecha","#","ID","Nº","Maquina","Hora Inicio","Turno","Persona","Estilo","Hilo","Lote","Lote 2","Nº Madeja","Metros a Teñir","Metros Producidos","fecha fin","fecha fin_hora"
+"20261104","1","542350","507221","TENIDO TREN 01","06:01","Primer Turno","GUILLERMO, RIVAS","FARINA","346","302003","0","12","16700","0","04/11/26","14:00"
+"20261104","2","542351","507221","TENIDO TREN 01","15:20","Segundo Turno","ALEXANDER, NOGUERA","FARINA","346","302003","0","12","16700","2000","04/11/26","22:00"
+"20261104","3","542352","507221","TENIDO TREN 01","22:00","Tercer Turno","ABIEZER, GONZALEZ","FARINA","346","302003","0","12","16700","12000","05/11/26","02:45"
