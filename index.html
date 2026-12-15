@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard · Tenido</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body {
@@ -335,6 +336,11 @@
         padding:6px 12px; cursor:pointer; font-size:.75rem; color:#78909c;
     }
     .com-btn-clear:hover { background:#3a0f1a; color:#f06292; border-color:#f06292; }
+    .com-btn-export {
+        background:#0a1c28; border:1px solid #1e3347; border-radius:6px;
+        padding:6px 12px; cursor:pointer; font-size:.75rem; color:#4fc3f7;
+    }
+    .com-btn-export:hover { background:#0a2540; border-color:#4fc3f7; }
 
     /* INPUT DATE + HINT COMENTARIOS */
     .com-hint {
@@ -522,6 +528,32 @@
 </style>
 </head>
 <body>
+<div id="export-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#111a2b;border:1px solid #243049;border-radius:12px;padding:24px;max-width:500px;width:100%">
+    <h3 style="margin:0 0 8px;color:#e0e6ed">📥 Exportar comentarios</h3>
+    <p style="margin:0 0 16px;color:#78909c;font-size:.8rem">
+      Se exportarán <b id="export-count">0</b> comentario(s) visibles.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;background:#1a2438;border-radius:8px;cursor:pointer;border:1px solid #243049">
+        <input type="radio" name="export-format" value="csv" checked>
+        <div><div style="font-weight:600;color:#e0e6ed">📄 CSV</div><div style="color:#78909c;font-size:.7rem">Compatible con Excel y Google Sheets</div></div>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;background:#1a2438;border-radius:8px;cursor:pointer;border:1px solid #243049">
+        <input type="radio" name="export-format" value="json">
+        <div><div style="font-weight:600;color:#e0e6ed">🔗 JSON</div><div style="color:#78909c;font-size:.7rem">Ideal para análisis programático</div></div>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;padding:12px;background:#1a2438;border-radius:8px;cursor:pointer;border:1px solid #243049">
+        <input type="radio" name="export-format" value="xlsx">
+        <div><div style="font-weight:600;color:#e0e6ed">📊 Excel (XLSX)</div><div style="color:#78909c;font-size:.7rem">Listo para abrir en Excel</div></div>
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="com-btn-clear" id="export-cancel">Cancelar</button>
+      <button type="button" class="com-btn-export" id="export-confirm">Exportar</button>
+    </div>
+  </div>
+</div>
 
 <div class="loading-overlay" id="loadingOverlay">
     <div class="loading-spinner"></div>
@@ -785,6 +817,7 @@
                     </select>
                     <input type="text" id="comBuscar" class="com-filtro" placeholder="🔍 Buscar...">
                     <button type="button" class="com-btn-clear" id="comLimpiarFiltros">✕</button>
+                    <button type="button" class="com-btn-export" id="com-export-btn">📥 Exportar</button>
                 </div>
                 <div class="com-lista" id="comLista"><p class="com-vacio">Cargando comentarios…</p></div>
             </div>
@@ -1657,6 +1690,7 @@ function renderComentarios(fecha) {
 
     $('comCountBadge').textContent = filtrados.length === delDia.length ? filtrados.length : `${filtrados.length}/${delDia.length}`;
     $('badgeComCount').textContent = delDia.length;
+    window._comentariosFiltrados = filtrados;
 
     const lista = $('comLista');
     if (filtrados.length === 0) {
@@ -1967,6 +2001,97 @@ const _cfgInicial = cargarConfigGuardada();
 aplicarConfig(_cfgInicial);
 pintarFormularioConfig(_cfgInicial);
 
+
+
+// ══════════════════════════════════════════════════════════
+// EXPORTACIÓN DE COMENTARIOS
+// ══════════════════════════════════════════════════════════
+
+document.getElementById('com-export-btn').addEventListener('click', () => {
+    const datos = window._comentariosFiltrados || [];
+    if (datos.length === 0) {
+        alert('No hay comentarios para exportar.');
+        return;
+    }
+    document.getElementById('export-count').textContent = datos.length;
+    document.getElementById('export-modal').style.display = 'flex';
+});
+
+document.getElementById('export-cancel').addEventListener('click', () => {
+    document.getElementById('export-modal').style.display = 'none';
+});
+
+document.getElementById('export-confirm').addEventListener('click', () => {
+    const format = document.querySelector('input[name="export-format"]:checked').value;
+    document.getElementById('export-modal').style.display = 'none';
+    const fecha = new Date().toISOString().slice(0, 10);
+    const datos = window._comentariosFiltrados || [];
+    if (format === 'csv') {
+        exportarComentariosCSV(datos, `comentarios_${fecha}.csv`);
+    } else if (format === 'json') {
+        exportarComentariosJSON(datos, `comentarios_${fecha}.json`);
+    } else if (format === 'xlsx') {
+        exportarComentariosXLSX(datos, `comentarios_${fecha}.xlsx`);
+    }
+});
+
+function escaparCSV(valor) {
+    const s = String(valor == null ? '' : valor);
+    return (s.includes(',') || s.includes('"') || s.includes('\n'))
+        ? '"' + s.replace(/"/g, '""') + '"'
+        : s;
+}
+
+function descargarArchivo(contenido, nombre, tipo) {
+    const blob = new Blob([contenido], { type: tipo });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const COLUMNAS_EXPORT = ['id', 'fecha', 'timestamp', 'nombre', 'categoria', 'maquina', 'comentario'];
+
+function exportarComentariosCSV(filas, nombre) {
+    const lineas = [COLUMNAS_EXPORT.join(',')];
+    for (const c of filas) {
+        lineas.push(COLUMNAS_EXPORT.map(col => escaparCSV(c[col] || '')).join(','));
+    }
+    const csv = '\uFEFF' + lineas.join('\n') + '\n';
+    descargarArchivo(csv, nombre, 'text/csv;charset=utf-8');
+}
+
+function exportarComentariosJSON(filas, nombre) {
+    const datos = filas.map(c => {
+        const obj = {};
+        for (const col of COLUMNAS_EXPORT) obj[col] = c[col] || '';
+        return obj;
+    });
+    descargarArchivo(JSON.stringify(datos, null, 2), nombre, 'application/json');
+}
+
+function exportarComentariosXLSX(filas, nombre) {
+    if (typeof XLSX === 'undefined') {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        script.onload = () => exportarComentariosXLSX(filas, nombre);
+        document.head.appendChild(script);
+        return;
+    }
+    const datos = [COLUMNAS_EXPORT];
+    for (const c of filas) {
+        datos.push(COLUMNAS_EXPORT.map(col => c[col] || ''));
+    }
+    const ws = XLSX.utils.aoa_to_sheet(datos);
+    ws['!cols'] = [{ wch: 8 }, { wch: 12 }, { wch: 18 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 40 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Comentarios');
+    XLSX.writeFile(wb, nombre);
+}
 
 arrancar();
 </script>
