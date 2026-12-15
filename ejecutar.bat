@@ -18,25 +18,24 @@ if errorlevel 1 (
 
 echo.
 echo [PASO 2/3] Preparando SOLO la carpeta 'data' para Git...
-REM IMPORTANTE: Solo agregamos data/, NUNCA usamos "git add ."
 git add data/
 
 echo.
 echo [PASO 3/3] Sincronizando y subiendo a GitHub...
 
-REM Verificar si hay cambios reales
+REM Verificar si hay cambios reales en el area de staging
 git diff --cached --quiet
 if errorlevel 1 (
     echo Cambios detectados. Preparando commit...
     
-    REM Fecha y hora para el mensaje
-    for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value') do set datetime=%%I
-    set commit_msg="Actualizacion automatica Tenido: %datetime:~0,4%-%datetime:~4,2%-%datetime:~6,2% %datetime:~8,2%:%datetime:~10,2%"
-    
-    git commit -m %commit_msg%
+    git commit -m "Actualizacion automatica Tenido"
     
     echo.
     echo Sincronizando con GitHub...
+    
+    REM Limpiar cualquier cambio no rastreado que pueda molestar al rebase
+    git clean -fd data/raw/ 2>nul
+    
     git pull --rebase origin main
     git push origin main
     
